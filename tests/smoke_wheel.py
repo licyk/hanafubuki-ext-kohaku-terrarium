@@ -5,7 +5,6 @@ import socket
 import subprocess
 import sys
 import tempfile
-
 from urllib.request import urlopen
 
 

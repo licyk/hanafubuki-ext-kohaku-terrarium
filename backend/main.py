@@ -1,9 +1,14 @@
 import json
+import locale
+import subprocess
+import sys
 from functools import lru_cache
 from importlib.metadata import distributions
 from pathlib import Path
 
 from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, Handler, RpcError, run_guest
+from packaging.version import InvalidVersion, Version
+from releases import MINIMUM, Catalog, latest, plan, report
 
 
 @lru_cache(maxsize=2)
@@ -13,7 +18,10 @@ def strings(locale):
 
 
 def messages(host):
-    return strings("zh" if host.call("host.info").get("locale", "").startswith("zh") else "en")
+    language = host.call("host.info").get("locale", "auto")
+    if language == "auto":
+        language = locale.getlocale()[0] or ""
+    return strings("zh" if language.lower().startswith(("zh", "chinese")) else "en")
 
 
 def instance_for(host, instance_id):
@@ -27,10 +35,22 @@ def python_root(instance):
     return Path(instance["components"]["python"]["path"])
 
 
+PYTHON = "python.exe" if sys.platform == "win32" else "bin/python"
+
+
 def python_version(instance):
-    for record in (python_root(instance) / "conda-meta").glob("python-[0-9]*.json"):
-        return record.name.split("-")[1]
-    return "—"
+    try:
+        result = subprocess.run(
+            [python_root(instance) / PYTHON, "--version"],
+            check=True,
+            text=True,
+            capture_output=True,
+            timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        return result.stdout.strip().removeprefix("Python ")
+    except (OSError, subprocess.SubprocessError):
+        return "—"
 
 
 def installed(instance):
@@ -40,6 +60,68 @@ def installed(instance):
 
 
 class Backend(Handler):
+    def __init__(self):
+        self.catalog = Catalog()
+
+    def validate_spec(self, host, type_id, values, instance=None):
+        value = values.get("version")
+        if value:
+            try:
+                if Version(value) >= MINIMUM:
+                    return {}
+            except InvalidVersion:
+                pass
+            return {"version": messages(host)["unsupported"]}
+        return {}
+
+    def install_options(self, host, type_id, source, values, instance, refresh):
+        if source != "kohakuVersions":
+            raise RpcError(INVALID_PARAMS, "Unknown version source")
+        rows = self.catalog.read(host, refresh)
+        text = messages(host)
+        stable = latest(rows)
+        return [
+            {
+                "value": "",
+                "label": f"{text['latest']} · {stable}" if stable else text["unavailable"],
+                "disabled": not stable,
+            }
+        ] + [{"value": name, "label": name, "disabled": not usable} for _, name, usable in rows]
+
+    def install_plan(self, host, type_id, kind, values, instance, *, recreate_components=None):
+        prepare = (
+            kind == "install"
+            or "python" in (recreate_components or [])
+            or not (python_root(instance) / PYTHON).is_file()
+        )
+        return plan(
+            self.catalog.read(host), values.get("version"), installed(instance), kind, prepare, messages(host)
+        )
+
+    def check_update(self, host, type_id, values, instance):
+        return report(self.catalog.read(host), installed(instance))
+
+    def frame_call(self, host, frame, method, params, context):
+        if frame != "versions" or method not in ("status", "versions"):
+            raise RpcError(INVALID_PARAMS, "Unknown version request")
+        instance = instance_for(host, context["instanceId"])
+        current = installed(instance)
+        if method == "status":
+            return {"installed": current, "running": instance["running"]}
+        rows = self.catalog.read(host, isinstance(params, dict) and params.get("refresh") is True)
+        text = messages(host)
+        return {
+            **report(rows, current),
+            "rows": [
+                {
+                    "version": name,
+                    "preview": version.is_prerelease,
+                    "disabled": "" if usable else text["unsupported"],
+                }
+                for version, name, usable in rows
+            ],
+        }
+
     def panel_query(self, host, panel, block, context):
         if (panel, block) != ("overview", "runtime"):
             raise RpcError(INVALID_PARAMS, "Unknown overview block")
