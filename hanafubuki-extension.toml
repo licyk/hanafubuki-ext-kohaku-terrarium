@@ -1,0 +1,35 @@
+schema = 1
+id = "io.github.licyk.kohaku-terrarium"
+name = { en = "KohakuTerrarium", zh = "KohakuTerrarium" }
+version = "0.1.0"
+publisher = "licyk"
+license = "MIT"
+description = { en = "Install KohakuTerrarium with pip and open its Web UI in Hanafubuki.", zh = "使用 pip 安装和管理 KohakuTerrarium，在 Hanafubuki 中打开 Web 界面。" }
+
+[engines]
+hanafubuki = ">=0.4.74, <0.5"
+api = 2
+
+[update]
+url = "https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest/download/latest.json"
+
+[backend]
+python = "backend/main.py"
+requirements = "requirements.txt"
+sdWebuiAllInOne = true
+
+[permissions]
+instances = "own-types"
+filesystem = "own-instances"
+network = ["pypi.org"]
+
+[contributes]
+instanceTypes = "types/*.toml"
+locales = "locales/{locale}.json"
+
+[[contributes.ui]]
+slot = "management.overview"
+kind = "schema"
+source = "schemas/overview.json"
+types = ["kohaku-terrarium"]
+requiresBackend = "placeholder"

@@ -1,4 +1,5 @@
 """Check an installed wheel on a busy port with an isolated, empty config."""
+
 import os
 import socket
 import subprocess
@@ -16,7 +17,10 @@ def smoke():
         env = dict(os.environ, KT_CONFIG_DIR=home)
         child = subprocess.Popen(
             [sys.executable, "-u", __file__, str(port)],
-            env=env, stdout=subprocess.PIPE, text=True, encoding="utf-8",
+            env=env,
+            stdout=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
         )
         try:
             for line in child.stdout:
@@ -53,4 +57,3 @@ if __name__ == "__main__":
                 pass
 
         run_web_server(port=int(sys.argv[1]), terminal=Terminal())
-

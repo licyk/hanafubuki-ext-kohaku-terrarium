@@ -1,0 +1,2 @@
+hanafubuki-extension==0.4.51
+packaging>=24
