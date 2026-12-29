@@ -98,6 +98,20 @@ class Backend(Handler):
             self.catalog.read(host), values.get("version"), installed(instance), kind, prepare, messages(host)
         )
 
+    def launch_plan(self, host, type_id, role, port, values, instance, *, launch_values=None):
+        if role != "web":
+            raise RpcError(INVALID_PARAMS, "Unknown server role")
+        return {
+            "argv": [
+                "{host.python}",
+                "{extension.root}/launcher/launch.py",
+                "{component.python}/" + PYTHON,
+                "{component.core}",
+                "{port}",
+            ],
+            "env": {},
+        }
+
     def check_update(self, host, type_id, values, instance):
         return report(self.catalog.read(host), installed(instance))
 

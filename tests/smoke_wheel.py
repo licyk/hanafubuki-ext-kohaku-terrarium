@@ -5,6 +5,8 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
+from pathlib import Path
 from urllib.request import urlopen
 
 
@@ -14,23 +16,22 @@ def smoke():
         busy.listen()
         port = busy.getsockname()[1]
         env = dict(os.environ, KT_CONFIG_DIR=home)
-        child = subprocess.Popen(
-            [sys.executable, "-u", __file__, str(port)],
-            env=env,
-            stdout=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-        )
+        channel = Path(home) / "url"
+        web = Path(__file__).resolve().parents[1] / "launcher/web.py"
+        child = subprocess.Popen([sys.executable, "-u", str(web), str(port), str(channel)], env=env)
         try:
-            for line in child.stdout:
-                if line.startswith("READY "):
-                    url = line.split()[1]
+            for _ in range(600):
+                if channel.is_file():
+                    url = channel.read_text(encoding="utf-8")
                     assert url.startswith("http://127.0.0.1:") and url.split(":")[-1].strip("/") != str(port)
                     with urlopen(url, timeout=15) as page:
                         assert page.status == 200 and b"<html" in page.read().lower()
                     print("Web UI ready", url)
                     return
-            raise RuntimeError(f"Web server exited before listening ({child.wait()})")
+                if child.poll() is not None:
+                    raise RuntimeError(f"Web server exited before listening ({child.returncode})")
+                time.sleep(0.1)
+            raise TimeoutError("No listening callback")
         finally:
             if os.name == "nt" and child.poll() is None:
                 subprocess.run(["taskkill", "/pid", str(child.pid), "/t", "/f"], check=True)
@@ -40,19 +41,4 @@ def smoke():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        smoke()
-    else:
-        from kohakuterrarium.serving.web import run_web_server
-
-        class Terminal:
-            def listening(self, url, notes):
-                print("READY", url, flush=True)
-
-            def creatures(self, news, status, whose):
-                pass
-
-            def ending(self):
-                pass
-
-        run_web_server(port=int(sys.argv[1]), terminal=Terminal())
+    smoke()
