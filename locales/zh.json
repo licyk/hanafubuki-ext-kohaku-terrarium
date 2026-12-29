@@ -1,1 +1,32 @@
-{"type":{"description":"在独立的 Python 环境中安装和运行 KohakuTerrarium Web 界面。"},"parameters":{"version":"KohakuTerrarium 版本"},"home":"配置目录","latest":"最新正式版","unsupported":"此版本不支持 Web 监听回调或不适用于当前 Python 环境。","unavailable":"没有可用的正式版","current":"当前已是最新版本"}
+{
+  "type": {
+    "description": "在独立的 Python 环境中安装和运行 KohakuTerrarium Web 界面。"
+  },
+  "parameters": {
+    "version": "KohakuTerrarium 版本"
+  },
+  "home": "配置目录",
+  "latest": "最新正式版",
+  "unsupported": "此版本不支持 Web 监听回调或不适用于当前 Python 环境。",
+  "unavailable": "没有可用的正式版",
+  "current": "当前已是最新版本",
+  "frame": {
+    "retry": "重试",
+    "unavailable": "扩展服务暂时不可用。",
+    "currentVersion": "当前版本",
+    "latestVersion": "最新版本",
+    "availableVersions": "可用版本",
+    "latestBadge": "最新",
+    "prereleaseBadge": "预发布",
+    "update": "升级",
+    "updateHint": "有新版本可用。点击“{value}”按钮即可更新。",
+    "versions": "版本",
+    "switchTo": "切换到版本 {value}",
+    "stop": "请先停止实例再切换版本。",
+    "loading": "正在读取实例…",
+    "versionHelp": "此实例的 KohakuTerrarium 版本。可切换到已发布的版本，或有新版本时更新到最新正式版。切换前请先停止实例。",
+    "versionUpdateAvailable": "内核有可用更新",
+    "refresh": "刷新",
+    "noVersions": "未报告任何版本。"
+  }
+}

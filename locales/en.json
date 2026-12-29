@@ -1,1 +1,32 @@
-{"type":{"description":"Run the KohakuTerrarium Web UI in an isolated Python environment."},"parameters":{"version":"KohakuTerrarium version"},"home":"Configuration directory","latest":"Latest stable","unsupported":"This release lacks the Web listening callback or is incompatible with this Python environment.","unavailable":"No stable release available","current":"Already up to date"}
+{
+  "type": {
+    "description": "Run the KohakuTerrarium Web UI in an isolated Python environment."
+  },
+  "parameters": {
+    "version": "KohakuTerrarium version"
+  },
+  "home": "Configuration directory",
+  "latest": "Latest stable",
+  "unsupported": "This release lacks the Web listening callback or is incompatible with this Python environment.",
+  "unavailable": "No stable release available",
+  "current": "Already up to date",
+  "frame": {
+    "retry": "Retry",
+    "unavailable": "The extension service is unavailable.",
+    "currentVersion": "Current version",
+    "latestVersion": "Latest version",
+    "availableVersions": "Available versions",
+    "latestBadge": "Latest",
+    "prereleaseBadge": "Pre-release",
+    "update": "Upgrade",
+    "updateHint": "A new version is available. Click \"{value}\" to apply it.",
+    "versions": "Versions",
+    "switchTo": "Switch to version {value}",
+    "stop": "Stop the instance before switching versions.",
+    "loading": "Reading instance…",
+    "versionHelp": "The KohakuTerrarium releases of this instance. Switch to a published version, or update to the newest stable release when one is available. Stop the instance before switching.",
+    "versionUpdateAvailable": "Kernel update available",
+    "refresh": "Refresh",
+    "noVersions": "No versions reported."
+  }
+}

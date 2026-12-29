@@ -33,3 +33,17 @@ kind = "schema"
 source = "schemas/overview.json"
 types = ["kohaku-terrarium"]
 requiresBackend = "placeholder"
+
+[[contributes.ui]]
+slot = "management.sections"
+kind = "frame"
+types = ["kohaku-terrarium"]
+id = "versions"
+entry = "ui/versions/index.html"
+title = { en = "Versions", zh = "版本" }
+icon = { lucide = "history" }
+group = "basics"
+order = 30
+updates = "kernel"
+requiresBackend = "placeholder"
+management = { header = "hidden" }

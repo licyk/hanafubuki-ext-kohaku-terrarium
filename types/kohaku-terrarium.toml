@@ -1,6 +1,7 @@
 name = "kohaku-terrarium"
 defaultName = "KohakuTerrarium"
 provider = "backend"
+preview = "images/preview.png"
 displayName = { en = "KohakuTerrarium", zh = "KohakuTerrarium" }
 description = { key = "ext.io.github.licyk.kohaku-terrarium.type.description" }
 components = ["core", "python"]
