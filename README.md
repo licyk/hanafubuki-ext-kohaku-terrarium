@@ -1,0 +1,42 @@
+# KohakuTerrarium for Hanafubuki
+
+在 Hanafubuki 中安装、更新和运行 [KohakuTerrarium](https://github.com/Kohaku-Lab/KohakuTerrarium)。每个实例使用独立的 Python 3.12 环境。启动后，应用在内嵌 WebView 中打开实际监听地址。
+
+## 安装
+
+1. 在 [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) 下载文件名以 `io.github.licyk.kohaku-terrarium-` 开头的 ZIP 扩展包。
+2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.4.74, <0.5`。
+3. 添加 KohakuTerrarium 实例。默认安装最新兼容正式版，也可选择具体版本。首次安装需要网络访问 PyPI 和 pip 软件包源。
+4. 启动实例，在 Web 界面中配置模型。服务仅监听本机回环地址。
+
+在「实例管理 → 版本」查看当前和最新版本。停止实例后可切换版本或升级。版本目录包含预发布版。3.0.0rc1 之前的版本缺少所需的监听回调，无法选择。软件包源同步可能晚于 PyPI，下载失败时请检查 pip 源并重试。
+
+配置目录为实例根目录下的 `kt-home`，普通更新和切换版本会保留它。降级前请备份该目录。pip 安装失败后请检查任务日志和实际安装版本，原地更新不保证自动回滚。
+
+![KohakuTerrarium Web UI](images/preview.png)
+
+## English
+
+Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) in **Settings → Extensions**, enable it and create a KohakuTerrarium instance. Hanafubuki manages Python 3.12 and pip installs the selected release. Start the instance to open its local Web UI and configure a model.
+
+Stop the instance before switching releases in **Instance Management → Versions**. Updates target stable releases by default. Back up the instance’s `kt-home` directory before downgrading. If pip fails, check the installed version and task log before retrying.
+
+## Development
+
+Use Python 3.11+, Bun and Node.js. The backend plans host-managed steps. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
+
+```sh
+python -m pip install -r requirements.txt pytest ruff
+bun install --cwd web --frozen-lockfile
+bun run --cwd web test
+bun run --cwd web build
+python scripts/check_frame_keys.py
+ruff check .
+ruff format --check .
+python -m pytest -q
+python scripts/package.py
+```
+
+Build the frame before linking a development checkout or testing the archive. Run `python tests/smoke_wheel.py` separately in a clean Python 3.12 environment with `kohakuterrarium` installed. It starts a local server with a temporary home and a deliberately busy port.
+
+Publish the extension ZIP and `latest.json` from `dist/` together on the GitHub release tagged `v<manifest version>`. The ZIP contains the integration. KohakuTerrarium is installed separately from PyPI.

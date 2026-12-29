@@ -50,3 +50,31 @@ def test_scoped_metadata(tmp_path):
     dist.mkdir(parents=True)
     (dist / "METADATA").write_text("Name: KohakuTerrarium\nVersion: 3.0.0\n")
     assert installed(instance) == "3.0.0"
+
+
+def test_reinstall_reuses_python_unless_selected(tmp_path):
+    from main import PYTHON, Backend
+    from releases import MINIMUM
+
+    class Host:
+        def call(self, method):
+            assert method == "host.info"
+            return {"locale": "en"}
+
+    backend = Backend()
+    backend.catalog.rows = [(MINIMUM, str(MINIMUM), True)]
+    backend.catalog.expires = float("inf")
+    executable = tmp_path / PYTHON
+    executable.parent.mkdir(exist_ok=True)
+    executable.touch()
+    instance = {"components": {"python": {"path": str(tmp_path)}}}
+    for components in ([], ["core"], ["python"]):
+        steps = backend.install_plan(
+            Host(), "kt", "reinstall", {"version": str(MINIMUM)}, instance, recreate_components=components
+        )
+        assert (steps[0]["kind"] == "python-env") == ("python" in components)
+
+
+def test_update_never_auto_downgrades(rows):
+    with pytest.raises(RpcError):
+        plan(rows, "", "3.0.2.dev1", "update", False, strings("en"))
