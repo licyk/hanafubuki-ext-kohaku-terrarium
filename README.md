@@ -5,7 +5,7 @@
 ## 安装
 
 1. 在 [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) 下载文件名以 `io.github.licyk.kohaku-terrarium-` 开头的 ZIP 扩展包。
-2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.4.74, <0.5`。
+2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.4.76, <0.5`。
 3. 添加 KohakuTerrarium 实例。默认安装最新兼容正式版，也可选择具体版本。首次安装需要网络访问 PyPI 和 pip 软件包源。
 4. 启动实例，在 Web 界面中配置模型。服务仅监听本机回环地址。
 

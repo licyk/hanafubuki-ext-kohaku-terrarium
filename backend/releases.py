@@ -31,8 +31,11 @@ class Catalog:
         self.expires = 0
 
     def read(self, host, python, refresh=False):
+        if python == "—":
+            raise RpcError(REQUEST_FAILED, "Unable to determine the instance Python version")
+        previous = self.payload
         with self.lock:
-            if refresh or time.monotonic() >= self.expires:
+            if (refresh and self.payload is previous) or time.monotonic() >= self.expires:
                 target = Path(host.call("storage.path")["path"]) / "releases.json"
                 host.call("download.fetch", {"url": URL, "destination": str(target)})
                 try:

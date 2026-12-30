@@ -77,7 +77,7 @@ class Backend(Handler):
     def install_options(self, host, type_id, source, values, instance, refresh):
         if source != "kohakuVersions":
             raise RpcError(INVALID_PARAMS, "Unknown version source")
-        rows = self.catalog.read(host, values["pythonVersion"], refresh=True)
+        rows = self.catalog.read(host, values["pythonVersion"], refresh=refresh)
         return [{"value": name, "label": name, "disabled": False} for _, name, usable in rows if usable]
 
     def install_plan(self, host, type_id, kind, values, instance, *, recreate_components=None):

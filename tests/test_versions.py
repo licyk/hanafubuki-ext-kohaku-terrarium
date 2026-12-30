@@ -94,11 +94,14 @@ def test_install_versions_have_one_static_latest_and_use_target_python(tmp_path)
 
     from main import Backend
 
+    downloads = []
+
     class Host:
         def call(self, method, params=None):
             if method == "storage.path":
                 return {"path": str(tmp_path)}
             assert method == "download.fetch"
+            downloads.append(params["url"])
             wheel = {"packagetype": "bdist_wheel"}
             payload = {"releases": {"3.0": [wheel], "3.1": [dict(wheel, requires_python=">=3.13")]}}
             Path(params["destination"]).write_text(json.dumps(payload), encoding="utf-8")
@@ -116,3 +119,8 @@ def test_install_versions_have_one_static_latest_and_use_target_python(tmp_path)
             Host(), "kt", field["optionsSource"], {"pythonVersion": python}, None, False
         )
         assert [row["value"] for row in options] == expected
+    assert len(downloads) == 1
+    backend.install_options(Host(), "kt", field["optionsSource"], {"pythonVersion": "3.12"}, None, True)
+    assert len(downloads) == 2
+    with pytest.raises(RpcError):
+        backend.catalog.read(Host(), "—")

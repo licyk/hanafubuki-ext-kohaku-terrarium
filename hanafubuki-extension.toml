@@ -1,13 +1,13 @@
 schema = 1
 id = "io.github.licyk.kohaku-terrarium"
 name = { en = "KohakuTerrarium", zh = "KohakuTerrarium" }
-version = "0.1.0"
+version = "0.1.1"
 publisher = "licyk"
 license = "MIT"
 description = { en = "Install KohakuTerrarium with pip and open its Web UI in Hanafubuki.", zh = "使用 pip 安装和管理 KohakuTerrarium，在 Hanafubuki 中打开 Web 界面。" }
 
 [engines]
-hanafubuki = ">=0.4.74, <0.5"
+hanafubuki = ">=0.4.76, <0.5"
 api = 2
 
 [update]
