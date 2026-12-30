@@ -36,7 +36,9 @@
     "package": "Install package",
     "dependencies": "KohakuTerrarium dependencies need attention",
     "complete": "Install missing or incompatible dependencies for KohakuTerrarium {}",
-    "repair": "Repair dependencies",
-    "retry": "Check again"
+    "repair": "Install dependencies",
+    "retry": "Check again",
+    "timeout": "Dependency check timed out",
+    "timeoutHelp": "Retry when the system is less busy. The instance will wait for a successful check."
   }
 }

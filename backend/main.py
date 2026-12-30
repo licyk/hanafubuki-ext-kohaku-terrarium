@@ -137,7 +137,15 @@ class Backend(Handler):
             target = recorded_version(instance)
             missing = []
         elif check == "dependencies":
-            missing = missing_dependencies(instance)
+            try:
+                missing = missing_dependencies(instance)
+            except subprocess.TimeoutExpired:
+                text = messages(host)["checks"]
+                return {
+                    "title": text["timeout"],
+                    "message": text["timeoutHelp"],
+                    "choices": [{"action": "retry", "label": text["retry"]}],
+                }
             if not missing:
                 return None
             target = current

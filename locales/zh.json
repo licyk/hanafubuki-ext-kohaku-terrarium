@@ -36,7 +36,9 @@
     "package": "安装主包",
     "dependencies": "KohakuTerrarium 依赖不完整",
     "complete": "为 KohakuTerrarium {} 补齐缺失或版本不符的依赖",
-    "repair": "修复依赖",
-    "retry": "重新检查"
+    "repair": "补齐依赖",
+    "retry": "重新检查",
+    "timeout": "依赖检查超时",
+    "timeoutHelp": "请等待系统负载降低后重新检查。检查通过前不会启动实例。"
   }
 }

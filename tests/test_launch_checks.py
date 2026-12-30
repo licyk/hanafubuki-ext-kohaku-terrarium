@@ -1,3 +1,5 @@
+import subprocess
+
 from main import Backend
 
 
@@ -48,3 +50,13 @@ def test_dependencies_preserve_installed_version(tmp_path, monkeypatch):
     assert not repair["noDeps"]
     pending.clear()
     assert check() is None
+
+
+def test_probe_timeout_only_allows_retry(monkeypatch, tmp_path):
+    def timeout(instance):
+        raise subprocess.TimeoutExpired("probe", 20)
+
+    monkeypatch.setattr("main.missing_dependencies", timeout)
+    instance = {"components": {"python": {"path": str(tmp_path)}}}
+    issue = Backend().launch_check(Host(), "kt", "dependencies", {}, {}, instance)
+    assert [choice["action"] for choice in issue["choices"]] == ["retry"]
