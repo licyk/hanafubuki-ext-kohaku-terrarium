@@ -17,6 +17,7 @@ url = "https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest/
 python = "backend/main.py"
 requirements = "requirements.txt"
 sdWebuiAllInOne = true
+useBundledSdk = true
 
 [permissions]
 instances = "own-types"

@@ -26,7 +26,7 @@ Stop the instance before switching releases in **Instance Management → Version
 Use Python 3.11+, Bun and Node.js. The backend plans host-managed steps. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
 
 ```sh
-python -m pip install -r requirements.txt pytest ruff "sd-webui-all-in-one>=2.6.31"
+python -m pip install -r requirements.txt pytest ruff "hanafubuki-extension==0.4.76" "sd-webui-all-in-one>=2.6.31"
 bun install --cwd web --frozen-lockfile
 bun run --cwd web test
 bun run --cwd web build

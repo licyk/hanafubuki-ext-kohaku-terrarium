@@ -20,6 +20,8 @@ def test_archive_and_update_metadata(tmp_path):
         names = set(bundle.namelist())
         assert not any(name.startswith(("tests/", "web/", ".git/")) for name in names)
         manifest = tomllib.loads(bundle.read("hanafubuki-extension.toml").decode())
+        assert manifest["backend"]["useBundledSdk"]
+        assert b"hanafubuki-extension" not in bundle.read("requirements.txt")
         assert entry["version"] == manifest["version"]
         assert entry["download_url"].endswith(f"/v{entry['version']}/{archive.name}")
         assert {
