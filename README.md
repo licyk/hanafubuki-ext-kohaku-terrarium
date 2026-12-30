@@ -1,6 +1,6 @@
 # KohakuTerrarium for Hanafubuki
 
-在 Hanafubuki 中安装、更新和运行 [KohakuTerrarium](https://github.com/Kohaku-Lab/KohakuTerrarium)。每个实例使用独立的 Python 3.12 环境。启动后，应用在内嵌 WebView 中打开实际监听地址。
+在 Hanafubuki 中安装、更新和运行 [KohakuTerrarium](https://github.com/Kohaku-Lab/KohakuTerrarium)。每个实例使用独立的 Python 环境，默认 3.12，可在高级选项中选择版本。安装遵循宿主的 uv 和镜像配置。启动后，应用在内嵌 WebView 中打开实际监听地址。
 
 ## 安装
 
@@ -17,7 +17,7 @@
 
 ## English
 
-Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) in **Settings → Extensions**, enable it and create a KohakuTerrarium instance. Hanafubuki manages Python 3.12 and pip installs the selected release. Start the instance to open its local Web UI and configure a model.
+Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) in **Settings → Extensions**, enable it and create a KohakuTerrarium instance. Python defaults to 3.12 and can be changed in advanced options. Installation follows the host’s uv and mirror settings. Start the instance to open its local Web UI and configure a model.
 
 Stop the instance before switching releases in **Instance Management → Versions**. Updates target stable releases by default. Back up the instance’s `kt-home` directory before downgrading. If pip fails, check the installed version and task log before retrying.
 
@@ -26,7 +26,7 @@ Stop the instance before switching releases in **Instance Management → Version
 Use Python 3.11+, Bun and Node.js. The backend plans host-managed steps. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
 
 ```sh
-python -m pip install -r requirements.txt pytest ruff
+python -m pip install -r requirements.txt pytest ruff "sd-webui-all-in-one>=2.6.31"
 bun install --cwd web --frozen-lockfile
 bun run --cwd web test
 bun run --cwd web build

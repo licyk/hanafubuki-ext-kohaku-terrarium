@@ -6,7 +6,7 @@
     "version": "KohakuTerrarium version"
   },
   "home": "Configuration directory",
-  "latest": "Latest stable",
+  "latest": "Latest",
   "unsupported": "This release lacks the Web listening callback or is incompatible with this Python environment.",
   "unavailable": "No stable release available",
   "current": "Already up to date",

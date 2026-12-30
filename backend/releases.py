@@ -6,52 +6,44 @@ from pathlib import Path
 from threading import Lock
 
 from hanafubuki_extension import REQUEST_FAILED, RpcError
-from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
+from sd_webui_all_in_one.base_manager.version_manager import parse_pypi_versions
 
 URL = "https://pypi.org/pypi/kohakuterrarium/json"
 MINIMUM = Version("3.0.0rc1")
 
 
-def compatible(file):
-    if file.get("yanked") or file.get("packagetype") not in {"bdist_wheel", "sdist"}:
-        return False
-    try:
-        return SpecifierSet(file.get("requires_python") or "").contains("3.12")
-    except InvalidSpecifier:
-        return False
-
-
-def releases(payload):
+def releases(payload, python):
     rows = []
-    for name, files in payload["releases"].items():
+    for item in parse_pypi_versions(payload, python_version=python):
         try:
-            version = Version(name)
+            version = Version(item.version)
         except InvalidVersion:
             continue
-        usable = version >= MINIMUM and any(compatible(file) for file in files)
-        rows.append((version, name, usable))
-    return sorted(rows, reverse=True)
+        rows.append((version, item.version, version >= MINIMUM and item.selectable))
+    return rows
 
 
 class Catalog:
     def __init__(self):
         self.lock = Lock()
-        self.rows = []
+        self.payload = None
         self.expires = 0
 
-    def read(self, host, refresh=False):
+    def read(self, host, python, refresh=False):
         with self.lock:
             if refresh or time.monotonic() >= self.expires:
-                # The generic version API drops per-file yanked and requires_python fields.
                 target = Path(host.call("storage.path")["path"]) / "releases.json"
                 host.call("download.fetch", {"url": URL, "destination": str(target)})
                 try:
-                    self.rows = releases(json.loads(target.read_text(encoding="utf-8")))
+                    payload = json.loads(target.read_text(encoding="utf-8"))
+                    rows = releases(payload, python)
                 except (OSError, ValueError, KeyError, TypeError) as error:
                     raise RpcError(REQUEST_FAILED, f"PyPI: {error}") from error
+                self.payload = payload
                 self.expires = time.monotonic() + 300
-            return self.rows
+                return rows
+            return releases(self.payload, python)
 
 
 def latest(rows):
@@ -90,8 +82,9 @@ def plan(rows, selected, current, kind, prepare, text):
     steps.extend(
         [
             {
-                "kind": "run",
-                "command": ["python", "-m", "pip", "install", "--upgrade", "-r", "requirements.txt"],
+                "kind": "python-package-install",
+                "requirements": "{component.core}/requirements.txt",
+                "upgrade": True,
                 "cwd": "{component.core}",
             },
             {

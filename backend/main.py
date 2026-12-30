@@ -8,7 +8,7 @@ from pathlib import Path
 
 from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, Handler, RpcError, run_guest
 from packaging.version import InvalidVersion, Version
-from releases import MINIMUM, Catalog, latest, plan, report
+from releases import MINIMUM, Catalog, plan, report
 
 
 @lru_cache(maxsize=2)
@@ -77,16 +77,8 @@ class Backend(Handler):
     def install_options(self, host, type_id, source, values, instance, refresh):
         if source != "kohakuVersions":
             raise RpcError(INVALID_PARAMS, "Unknown version source")
-        rows = self.catalog.read(host, refresh)
-        text = messages(host)
-        stable = latest(rows)
-        return [
-            {
-                "value": "",
-                "label": f"{text['latest']} · {stable}" if stable else text["unavailable"],
-                "disabled": not stable,
-            }
-        ] + [{"value": name, "label": name, "disabled": not usable} for _, name, usable in rows]
+        rows = self.catalog.read(host, values["pythonVersion"], refresh=True)
+        return [{"value": name, "label": name, "disabled": False} for _, name, usable in rows if usable]
 
     def install_plan(self, host, type_id, kind, values, instance, *, recreate_components=None):
         prepare = (
@@ -94,8 +86,16 @@ class Backend(Handler):
             or "python" in (recreate_components or [])
             or not (python_root(instance) / PYTHON).is_file()
         )
+        python = values["pythonVersion"] if prepare else python_version(instance)
+        if python == "—":
+            python = values["pythonVersion"]
         return plan(
-            self.catalog.read(host), values.get("version"), installed(instance), kind, prepare, messages(host)
+            self.catalog.read(host, python, refresh=True),
+            values.get("version"),
+            installed(instance),
+            kind,
+            prepare,
+            messages(host),
         )
 
     def launch_plan(self, host, type_id, role, port, values, instance, *, launch_values=None):
@@ -113,7 +113,7 @@ class Backend(Handler):
         }
 
     def check_update(self, host, type_id, values, instance):
-        return report(self.catalog.read(host), installed(instance))
+        return report(self.catalog.read(host, python_version(instance)), installed(instance))
 
     def frame_call(self, host, frame, method, params, context):
         if frame != "versions" or method not in ("status", "versions"):
@@ -122,7 +122,9 @@ class Backend(Handler):
         current = installed(instance)
         if method == "status":
             return {"installed": current, "running": instance["running"]}
-        rows = self.catalog.read(host, isinstance(params, dict) and params.get("refresh") is True)
+        rows = self.catalog.read(
+            host, python_version(instance), isinstance(params, dict) and params.get("refresh") is True
+        )
         text = messages(host)
         return {
             **report(rows, current),

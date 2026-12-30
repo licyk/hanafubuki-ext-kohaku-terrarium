@@ -6,7 +6,7 @@
     "version": "KohakuTerrarium 版本"
   },
   "home": "配置目录",
-  "latest": "最新正式版",
+  "latest": "最新",
   "unsupported": "此版本不支持 Web 监听回调或不适用于当前 Python 环境。",
   "unavailable": "没有可用的正式版",
   "current": "当前已是最新版本",
