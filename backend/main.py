@@ -59,6 +59,37 @@ def installed(instance):
     return next((d.version for d in distributions(name="kohakuterrarium", path=sites)), None)
 
 
+def missing_dependencies(instance):
+    import sd_webui_all_in_one
+
+    library = Path(sd_webui_all_in_one.__file__).resolve().parent.parent
+    probe = (
+        "import json,sys;sys.path.insert(0,sys.argv[1]);"
+        "from sd_webui_all_in_one.package_analyzer import get_missing_package_metadata_dependencies;"
+        "print(json.dumps(get_missing_package_metadata_dependencies('kohakuterrarium')))"
+    )
+    result = subprocess.run(
+        [python_root(instance) / PYTHON, "-I", "-c", probe, library],
+        check=True,
+        capture_output=True,
+        timeout=20,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    return json.loads(result.stdout)
+
+
+def recorded_version(instance):
+    pin = Path(instance["components"]["core"]["path"]) / "requirements.txt"
+    if not pin.is_file():
+        return None
+    name, _, version = pin.read_text(encoding="utf-8").strip().partition("==")
+    if name.lower() == "kohakuterrarium":
+        try:
+            return str(Version(version))
+        except InvalidVersion:
+            return None
+
+
 class Backend(Handler):
     def __init__(self):
         self.catalog = Catalog()
@@ -97,6 +128,46 @@ class Backend(Handler):
             prepare,
             messages(host),
         )
+
+    def launch_check(self, host, type_id, check, values, launch_values, instance):
+        current = installed(instance)
+        if check == "package":
+            if current:
+                return None
+            target = recorded_version(instance)
+            missing = []
+        elif check == "dependencies":
+            missing = missing_dependencies(instance)
+            if not missing:
+                return None
+            target = current
+        else:
+            raise RpcError(INVALID_PARAMS, "Unknown launch check")
+        text = messages(host)["checks"]
+        choices = [{"action": "retry", "label": text["retry"]}]
+        message = text["restore"]
+        if target:
+            message = text["complete" if missing else "install"].format(target)
+            if missing:
+                message += "\n" + "\n".join(missing)
+            choices.insert(
+                0,
+                {
+                    "action": "repair",
+                    "label": text["repair" if missing else "package"],
+                    "step": {
+                        "kind": "python-package-install",
+                        "packages": [f"kohakuterrarium=={target}"],
+                        "noDeps": check == "package",
+                        "cwd": "{component.core}",
+                    },
+                },
+            )
+        return {
+            "title": text["dependencies" if missing else "missing"],
+            "message": message,
+            "choices": choices,
+        }
 
     def launch_plan(self, host, type_id, role, port, values, instance, *, launch_values=None):
         if role != "web":

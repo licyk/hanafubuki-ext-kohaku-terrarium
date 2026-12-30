@@ -40,3 +40,7 @@ python scripts/package.py
 Build the frame before linking a development checkout or testing the archive. Run `python tests/smoke_wheel.py` separately in a clean Python 3.12 environment with `kohakuterrarium` installed. It starts a local server with a temporary home and a deliberately busy port.
 
 Publish the extension ZIP and `latest.json` from `dist/` together on the GitHub release tagged `v<manifest version>`. The ZIP contains the integration. KohakuTerrarium is installed separately from PyPI.
+
+## 启动前检查
+
+启动前依次检查主包和当前版本声明的依赖。缺少主包时可确认按实例记录的精确版本安装主包，随后单独检查依赖。依赖缺失或版本不符时可确认使用宿主包管理器补齐，保留当前 KT 版本。也可以自行处理后选择“重新检查”，或取消启动。缺少有效版本记录时，请恢复 core/requirements.txt 或重新安装实例。

@@ -28,5 +28,15 @@
     "versionUpdateAvailable": "内核有可用更新",
     "refresh": "刷新",
     "noVersions": "未报告任何版本。"
+  },
+  "checks": {
+    "missing": "未安装 KohakuTerrarium",
+    "install": "将按此实例的记录安装 KohakuTerrarium {}，随后单独检查依赖。",
+    "restore": "请恢复此实例的 requirements.txt 或重新安装实例，然后重试。",
+    "package": "安装主包",
+    "dependencies": "KohakuTerrarium 依赖不完整",
+    "complete": "为 KohakuTerrarium {} 补齐缺失或版本不符的依赖",
+    "repair": "修复依赖",
+    "retry": "重新检查"
   }
 }

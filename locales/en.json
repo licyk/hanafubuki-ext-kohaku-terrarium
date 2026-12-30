@@ -28,5 +28,15 @@
     "versionUpdateAvailable": "Kernel update available",
     "refresh": "Refresh",
     "noVersions": "No versions reported."
+  },
+  "checks": {
+    "missing": "KohakuTerrarium is missing",
+    "install": "Install the version recorded for this instance ({}) without dependencies, then check its dependencies separately.",
+    "restore": "Restore the instance requirements file or reinstall the instance before retrying.",
+    "package": "Install package",
+    "dependencies": "KohakuTerrarium dependencies need attention",
+    "complete": "Install missing or incompatible dependencies for KohakuTerrarium {}",
+    "repair": "Repair dependencies",
+    "retry": "Check again"
   }
 }

@@ -19,6 +19,9 @@ optionsSource = "kohakuVersions"
 label = { key = "ext.io.github.licyk.kohaku-terrarium.parameters.version" }
 default = ""
 
+[launch]
+checks = ["package", "dependencies"]
+
 [management]
 operations = ["update", "terminal", "update-check"]
 
