@@ -112,3 +112,54 @@ def test_real_pip_loads_no_external_configuration(monkeypatch, tmp_path):
         )
         assert "example.invalid" not in result.stdout
         assert "forbidden" not in result.stdout
+
+
+def test_tool_updater_mirror_does_not_replace_business_package_policy(monkeypatch, tmp_path):
+    from sd_webui_all_in_one import pkg_manager, updater
+
+    tool_calls = []
+    package_calls = []
+    monkeypatch.setattr(updater, "get_package_version_from_library", lambda _name: "0.0.1")
+    monkeypatch.setattr(
+        updater,
+        "get_auto_pypi_mirror_config",
+        lambda env: {**env, "PIP_INDEX_URL": "https://auto-tool.example/simple"},
+    )
+    monkeypatch.setattr(
+        updater,
+        "run_cmd",
+        lambda command, custom_env=None, **_kwargs: tool_calls.append(
+            (command, custom_env.get("PIP_INDEX_URL"))
+        ),
+    )
+    monkeypatch.setattr(
+        pkg_manager,
+        "run_cmd",
+        lambda command, custom_env=None, **_kwargs: package_calls.append(
+            (command, custom_env.get("PIP_INDEX_URL"))
+        ),
+    )
+    monkeypatch.setattr(pkg_manager.shutil, "which", lambda _name: None)
+    constraints = tmp_path / "constraints.txt"
+    constraints.write_text("demo==1\\n".replace("\\n", "\n"), encoding="utf-8")
+
+    for use_uv in (False, True):
+        monkeypatch.setenv(
+            POLICY,
+            json.dumps(
+                {
+                    "mirrors": {"automatic": False, "pypi": {"enabled": False}},
+                    "environmentTools": {"enableUv": use_uv},
+                }
+            ),
+        )
+        with isolated_packages() as packages:
+            packages.install("demo==1", no_deps=True, upgrade=True, constraints=constraints)
+
+    assert len(tool_calls) == 3  # pip twice; uv once
+    assert {index for _, index in tool_calls} == {"https://auto-tool.example/simple"}
+    assert len(package_calls) == 2
+    for command, index in package_calls:
+        assert index != "https://auto-tool.example/simple"
+        assert "--no-deps" in command and "--upgrade" in command
+        assert "--constraint" in command and str(constraints) in command
