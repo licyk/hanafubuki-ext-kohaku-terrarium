@@ -22,8 +22,9 @@ def test_package_repair_uses_recorded_pin_only(tmp_path):
     assert [c["action"] for c in check()["choices"]] == ["retry"]
     pin.write_text("kohakuterrarium==3.0.2\n")
     repair, retry = check()["choices"]
-    assert repair["step"]["packages"] == ["kohakuterrarium==3.0.2"]
-    assert repair["step"]["noDeps"]
+    assert repair["step"]["kind"] == "python-script"
+    assert repair["step"]["entry"] == "launcher/install.py"
+    assert repair["step"]["args"] == ["repair-package", "3.0.2"]
     assert retry["action"] == "retry"
     dist = tmp_path / "Lib/site-packages/kohakuterrarium-3.0.1.dist-info"
     dist.mkdir(parents=True)
@@ -46,8 +47,9 @@ def test_dependencies_preserve_installed_version(tmp_path, monkeypatch):
     issue = check()
     assert pending[0] in issue["message"]
     repair = issue["choices"][0]["step"]
-    assert repair["packages"] == ["kohakuterrarium==3.0.1"]
-    assert not repair["noDeps"]
+    assert repair["kind"] == "python-script"
+    assert repair["entry"] == "launcher/install.py"
+    assert repair["args"] == ["repair-dependencies", "3.0.1"]
     pending.clear()
     assert check() is None
 

@@ -164,9 +164,9 @@ class Backend(Handler):
                     "action": "repair",
                     "label": text["repair" if missing else "package"],
                     "step": {
-                        "kind": "python-package-install",
-                        "packages": [f"kohakuterrarium=={target}"],
-                        "noDeps": check == "package",
+                        "kind": "python-script",
+                        "entry": "launcher/install.py",
+                        "args": ["repair-package" if check == "package" else "repair-dependencies", target],
                         "cwd": "{component.core}",
                     },
                 },

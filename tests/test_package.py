@@ -13,15 +13,15 @@ def test_frame_keys():
 
 def test_archive_and_update_metadata(tmp_path):
     archive = build(tmp_path)
-    (entry,) = json.loads((tmp_path / "latest-0.4.76.json").read_text(encoding="utf-8"))
+    (entry,) = json.loads((tmp_path / "latest-0.4.77.json").read_text(encoding="utf-8"))
     assert entry["sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
     with zipfile.ZipFile(archive) as bundle:
         assert bundle.testzip() is None
         names = set(bundle.namelist())
         assert not any(name.startswith(("tests/", "web/", ".git/")) for name in names)
         manifest = tomllib.loads(bundle.read("hanafubuki-extension.toml").decode())
-        assert manifest["engines"]["hanafubuki"] == ">=0.4.76, <0.5"
-        assert manifest["update"]["url"].endswith("/latest-0.4.76.json")
+        assert manifest["engines"]["hanafubuki"] == ">=0.4.77, <0.5"
+        assert manifest["update"]["url"].endswith("/latest-0.4.77.json")
         assert not (tmp_path / "latest.json").exists()
         assert manifest["backend"]["useBundledSdk"]
         assert b"hanafubuki-extension" not in bundle.read("requirements.txt")

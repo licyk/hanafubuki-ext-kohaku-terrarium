@@ -85,9 +85,9 @@ def plan(rows, selected, current, kind, prepare, text):
     steps.extend(
         [
             {
-                "kind": "python-package-install",
-                "requirements": "{component.core}/requirements.txt",
-                "upgrade": True,
+                "kind": "python-script",
+                "entry": "launcher/install.py",
+                "args": ["install", "{component.core}/requirements.txt"],
                 "cwd": "{component.core}",
             },
             {

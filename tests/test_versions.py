@@ -38,9 +38,9 @@ def test_update_and_downgrade(rows):
 
 def test_install_and_rejection(rows):
     steps = plan(rows, "", None, "install", True, strings("en"))
-    assert [s["kind"] for s in steps] == ["python-env", "write-file", "python-package-install", "run"]
-    assert steps[2]["requirements"] == "{component.core}/requirements.txt"
-    assert steps[2]["upgrade"]
+    assert [s["kind"] for s in steps] == ["python-env", "write-file", "python-script", "run"]
+    assert steps[2]["entry"] == "launcher/install.py"
+    assert steps[2]["args"] == ["install", "{component.core}/requirements.txt"]
     for selection in ("2.2.7", "3.1", "3.2", "3.3", "missing"):
         with pytest.raises(RpcError):
             plan(rows, selection, None, "install", True, strings("zh"))
