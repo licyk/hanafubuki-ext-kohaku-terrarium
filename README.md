@@ -23,10 +23,10 @@ Stop the instance before switching releases in **Instance Management → Version
 
 ## Development
 
-Use Python 3.11+, Bun and Node.js. The backend plans supervised instance scripts. Each script reads effective host preferences, isolates its temporary pip/uv configuration and selects its business package source; AIO still selects its own tool-upgrade source independently. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
+Use Python 3.11+, Bun and Node.js. The test dependency is pinned to AIO dev commit `1ccc0b2fca460a5d6a9f1eded9daaa756806a0c6` (core 2.6.33), matching the host's bundled source. The backend plans supervised instance scripts. Each script reads effective host preferences, isolates its temporary pip/uv configuration and selects its business package source; AIO still selects its own tool-upgrade source independently. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
 
 ```sh
-python -m pip install -r requirements.txt pytest ruff "hanafubuki-extension==0.4.77" "sd-webui-all-in-one>=2.6.32"
+python -m pip install -r requirements.txt pytest ruff "hanafubuki-extension==0.4.77" "sd-webui-all-in-one @ git+https://github.com/licyk/sd-webui-all-in-one.git@1ccc0b2fca460a5d6a9f1eded9daaa756806a0c6"
 bun install --cwd web --frozen-lockfile
 bun run --cwd web test
 bun run --cwd web build
