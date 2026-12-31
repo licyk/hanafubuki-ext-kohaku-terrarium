@@ -1,7 +1,7 @@
 import pytest
-from hanafubuki_extension import RpcError
 from main import installed, strings
 from releases import latest, plan, releases, report
+from transport import RpcError
 
 
 @pytest.fixture
@@ -60,9 +60,8 @@ def test_reinstall_reuses_python_unless_selected(tmp_path):
     from releases import MINIMUM
 
     class Host:
-        def call(self, method):
-            assert method == "host.info"
-            return {"locale": "en"}
+        def host_info(self):
+            return {"preferences": {"locale": "en"}}
 
     backend = Backend()
     backend.catalog.read = lambda host, python, refresh: [(MINIMUM, str(MINIMUM), True)]
@@ -87,40 +86,30 @@ def test_update_never_auto_downgrades(rows):
         plan(rows, "", "3.0.2.dev1", "update", False, strings("en"))
 
 
-def test_install_versions_have_one_static_latest_and_use_target_python(tmp_path):
-    import json
-    import tomllib
-    from pathlib import Path
-
+def test_install_versions_have_one_static_latest_and_use_target_python(monkeypatch):
     from main import Backend
+    from transport import descriptor
 
     downloads = []
 
-    class Host:
-        def call(self, method, params=None):
-            if method == "storage.path":
-                return {"path": str(tmp_path)}
-            assert method == "download.fetch"
-            downloads.append(params["url"])
-            wheel = {"packagetype": "bdist_wheel"}
-            payload = {"releases": {"3.0": [wheel], "3.1": [dict(wheel, requires_python=">=3.13")]}}
-            Path(params["destination"]).write_text(json.dumps(payload), encoding="utf-8")
+    def fetch(host, url):
+        downloads.append(url)
+        wheel = {"packagetype": "bdist_wheel"}
+        return {"releases": {"3.0": [wheel], "3.1": [dict(wheel, requires_python=">=3.13")]}}
 
-    root = Path(__file__).parents[1]
-    descriptor = tomllib.loads((root / "types/kohaku-terrarium.toml").read_text(encoding="utf-8"))
-    field = descriptor["install"]["parameters"][0]
+    monkeypatch.setattr("releases.fetch_catalog", fetch)
+    field = descriptor(True)["install"]["parameters"][0]
     assert field["options"] == [
-        {"value": "", "label": {"key": "ext.io.github.licyk.kohaku-terrarium.latest"}}
+        {"value": "", "label": {lang: strings(lang)["latest"] for lang in ("en", "zh")}}
     ]
-    assert strings("zh")["latest"] == "最新"
     backend = Backend()
     for python, expected in [("3.12", ["3.0"]), ("3.13", ["3.1", "3.0"])]:
         options = backend.install_options(
-            Host(), "kt", field["optionsSource"], {"pythonVersion": python}, None, False
+            object(), "kt", field["optionsSource"], {"pythonVersion": python}, None, False
         )
         assert [row["value"] for row in options] == expected
     assert len(downloads) == 1
-    backend.install_options(Host(), "kt", field["optionsSource"], {"pythonVersion": "3.12"}, None, True)
+    backend.install_options(object(), "kt", field["optionsSource"], {"pythonVersion": "3.12"}, None, True)
     assert len(downloads) == 2
     with pytest.raises(RpcError):
-        backend.catalog.read(Host(), "—")
+        backend.catalog.read(object(), "\u2014")

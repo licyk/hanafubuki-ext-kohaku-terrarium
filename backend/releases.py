@@ -1,13 +1,11 @@
 """Shared PyPI catalogue for the wizard, version page and update checks."""
 
-import json
 import time
-from pathlib import Path
 from threading import Lock
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
 from packaging.version import InvalidVersion, Version
 from sd_webui_all_in_one.base_manager.version_manager import parse_pypi_versions
+from transport import REQUEST_FAILED, RpcError, fetch_catalog
 
 URL = "https://pypi.org/pypi/kohakuterrarium/json"
 MINIMUM = Version("3.0.0rc1")
@@ -36,13 +34,11 @@ class Catalog:
         previous = self.payload
         with self.lock:
             if (refresh and self.payload is previous) or time.monotonic() >= self.expires:
-                target = Path(host.call("storage.path")["path"]) / "releases.json"
-                host.call("download.fetch", {"url": URL, "destination": str(target)})
                 try:
-                    payload = json.loads(target.read_text(encoding="utf-8"))
+                    payload = fetch_catalog(host, URL)
                     rows = releases(payload, python)
                 except (OSError, ValueError, KeyError, TypeError) as error:
-                    raise RpcError(REQUEST_FAILED, f"PyPI: {error}") from error
+                    raise RpcError(REQUEST_FAILED, "Unable to read the PyPI release catalogue") from error
                 self.payload = payload
                 self.expires = time.monotonic() + 300
                 return rows

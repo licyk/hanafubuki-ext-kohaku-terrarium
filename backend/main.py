@@ -6,9 +6,10 @@ from functools import lru_cache
 from importlib.metadata import distributions
 from pathlib import Path
 
-from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, Handler, RpcError, run_guest
+from hanafubuki_sdk import HostClient
 from packaging.version import InvalidVersion, Version
 from releases import MINIMUM, Catalog, plan, report
+from transport import INVALID_PARAMS, REQUEST_FAILED, RpcError
 
 
 @lru_cache(maxsize=2)
@@ -18,17 +19,23 @@ def strings(locale):
 
 
 def messages(host):
-    language = host.call("host.info").get("locale", "auto")
+    language = host.host_info().get("preferences", {}).get("locale", "auto")
     if language == "auto":
         language = locale.getlocale()[0] or ""
     return strings("zh" if language.lower().startswith(("zh", "chinese")) else "en")
 
 
 def instance_for(host, instance_id):
-    for instance in host.call("instances.ofType", {})["instances"]:
-        if instance["id"] == instance_id:
-            return instance
-    raise RpcError(REQUEST_FAILED, "KohakuTerrarium instance unavailable")
+    snapshot = host.instances_get(instance_id)
+    if snapshot.get("install", {}).get("type") != TYPE_ID:
+        raise RpcError(REQUEST_FAILED, "KohakuTerrarium instance unavailable")
+    instance = snapshot["instance"]
+    return {
+        "id": instance["id"],
+        "path": snapshot["installDir"],
+        "components": instance["componentPaths"],
+        "running": snapshot.get("reinstallAction", {}).get("state") != "available",
+    }
 
 
 def python_root(instance):
@@ -90,7 +97,10 @@ def recorded_version(instance):
             return None
 
 
-class Backend(Handler):
+TYPE_ID = "io.github.licyk.kohaku-terrarium:kohaku-terrarium"
+
+
+class Backend:
     def __init__(self):
         self.catalog = Catalog()
 
@@ -222,7 +232,7 @@ class Backend(Handler):
             raise RpcError(INVALID_PARAMS, "Unknown overview block")
         instance = instance_for(host, context["instanceId"])
         text = messages(host)
-        isolated = host.call("settings.get").get("values", {}).get("useInstanceHome", True) is not False
+        isolated = host.get_settings().get("useInstanceHome", True) is not False
         home = Path(instance["path"]) / "kt-home"
         return {
             "rows": [
@@ -238,4 +248,6 @@ class Backend(Handler):
 
 
 if __name__ == "__main__":
-    run_guest(Backend())
+    from transport import ProviderApp
+
+    ProviderApp(HostClient.from_env(), Backend(), TYPE_ID).run()

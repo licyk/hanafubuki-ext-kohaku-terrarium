@@ -1,0 +1,80 @@
+{
+  "name": "kohaku-terrarium",
+  "defaultName": "KohakuTerrarium",
+  "provider": "backend",
+  "preview": "images/preview.png",
+  "displayName": {
+    "en": "KohakuTerrarium",
+    "zh": "KohakuTerrarium"
+  },
+  "description": {
+    "en": "Run the KohakuTerrarium Web UI in an isolated Python environment.",
+    "zh": "在独立的 Python 环境中安装和运行 KohakuTerrarium Web 界面。"
+  },
+  "components": [
+    "core",
+    "python"
+  ],
+  "runtime": {
+    "kind": "python",
+    "version": "3.12",
+    "selectable": true
+  },
+  "environment": {
+    "vars": {
+      "KT_CONFIG_DIR": "{instance.root}/kt-home",
+      "KT_SESSION_DIR": "{instance.root}/kt-home/sessions"
+    }
+  },
+  "install": {
+    "parameters": [
+      {
+        "name": "version",
+        "kind": "select",
+        "options": [
+          {
+            "value": "",
+            "label": {
+              "en": "Latest",
+              "zh": "最新"
+            }
+          }
+        ],
+        "optionsSource": "kohakuVersions",
+        "label": {
+          "en": "KohakuTerrarium version",
+          "zh": "KohakuTerrarium 版本"
+        },
+        "default": ""
+      }
+    ]
+  },
+  "launch": {
+    "checks": [
+      "package",
+      "dependencies"
+    ]
+  },
+  "management": {
+    "operations": [
+      "update",
+      "terminal",
+      "update-check"
+    ]
+  },
+  "servers": [
+    {
+      "role": "web",
+      "port": {
+        "allocate": true
+      },
+      "readiness": {
+        "captured": true,
+        "timeoutSeconds": 180
+      },
+      "restart": "on-failure",
+      "webview": true,
+      "externalBrowserPath": "{launch.url}"
+    }
+  ]
+}

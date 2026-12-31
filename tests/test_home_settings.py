@@ -1,35 +1,20 @@
-import json
-import tomllib
-from pathlib import Path
-
 import pytest
 from main import Backend, strings
 
-ROOT = Path(__file__).parents[1]
 
+def test_isolation_setting_owns_both_variables():
+    from transport import descriptor
 
-def test_isolation_setting_owns_both_variables_and_sidebar_order():
-    manifest = tomllib.loads((ROOT / "hanafubuki-extension.toml").read_text(encoding="utf-8"))
-    contributes = manifest["contributes"]
-    overview = contributes["settingsOverview"]
-    assert overview["icon"] == {"lucide": "settings-2"}
-    assert overview["order"] == 10
-    assert set(overview["help"]) == {"en", "zh"}
-    for language in ("en", "zh"):
-        assert all(term in overview["help"][language] for term in ("kt-home", "kt-home/sessions"))
-    assert not contributes.get("hideSettingsOverview", False)
-    (setting,) = json.loads((ROOT / contributes["settings"]).read_text(encoding="utf-8"))
-    assert setting["key"] == "useInstanceHome"
-    assert setting["kind"] == "boolean" and setting["default"] is True
-    descriptor = tomllib.loads((ROOT / "types/kohaku-terrarium.toml").read_text(encoding="utf-8"))
-    assert descriptor["environment"]["vars"] == {
-        "KT_CONFIG_DIR": {"value": "{instance.root}/kt-home", "whenSetting": setting["key"]},
-        "KT_SESSION_DIR": {"value": "{instance.root}/kt-home/sessions", "whenSetting": setting["key"]},
+    assert descriptor(True)["environment"]["vars"] == {
+        "KT_CONFIG_DIR": "{instance.root}/kt-home",
+        "KT_SESSION_DIR": "{instance.root}/kt-home/sessions",
     }
+    assert "environment" not in descriptor(False)
     for language in ("en", "zh"):
-        for field in ("label", "help"):
-            key = setting[field]["key"].rsplit(".", 1)[-1]
-            assert strings(language)["settings"][key]
+        assert all(
+            term in strings(language)["settings"]["useInstanceHomeHelp"]
+            for term in ("kt-home", "kt-home/sessions")
+        )
 
 
 @pytest.mark.parametrize(
@@ -40,13 +25,18 @@ def test_overview_shows_default_directories_or_inheritance(settings, isolated, t
     monkeypatch.setattr("main.python_version", lambda instance: "3.12.0")
 
     class Host:
-        def call(self, method, params=None):
-            if method == "instances.ofType":
-                return {"instances": [{"id": "instance", "path": str(tmp_path)}]}
-            if method == "host.info":
-                return {"locale": "en"}
-            assert method == "settings.get"
-            return {"values": settings}
+        def instances_get(self, instance_id):
+            return {
+                "install": {"type": "io.github.licyk.kohaku-terrarium:kohaku-terrarium"},
+                "instance": {"id": instance_id, "componentPaths": {}},
+                "installDir": str(tmp_path),
+            }
+
+        def host_info(self):
+            return {"preferences": {"locale": "en"}}
+
+        def get_settings(self):
+            return settings
 
     result = Backend().panel_query(Host(), "overview", "runtime", {"instanceId": "instance"})
     rows = {r["label"]: r["value"] for r in result["rows"]}

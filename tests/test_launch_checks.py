@@ -4,9 +4,8 @@ from main import Backend
 
 
 class Host:
-    def call(self, method):
-        assert method == "host.info"
-        return {"locale": "zh"}
+    def host_info(self):
+        return {"preferences": {"locale": "zh"}}
 
 
 def test_package_repair_uses_recorded_pin_only(tmp_path):
