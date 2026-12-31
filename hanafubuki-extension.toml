@@ -1,13 +1,13 @@
 schema = 1
 id = "io.github.licyk.kohaku-terrarium"
 name = { en = "KohakuTerrarium", zh = "KohakuTerrarium" }
-version = "0.1.4"
+version = "0.1.5"
 publisher = "licyk"
 license = "MIT"
 description = { en = "Install KohakuTerrarium with pip and open its Web UI in Hanafubuki.", zh = "使用 pip 安装和管理 KohakuTerrarium，在 Hanafubuki 中打开 Web 界面。" }
 
 [engines]
-hanafubuki = ">=0.4.77, <0.5"
+hanafubuki = ">=0.4.80, <0.5"
 api = 2
 
 [update]
@@ -27,7 +27,7 @@ network = ["pypi.org"]
 [contributes]
 instanceTypes = "types/*.toml"
 settings = "schemas/settings.json"
-settingsOverview = { icon = { lucide = "settings-2" }, order = 10 }
+settingsOverview = { icon = { lucide = "settings-2" }, order = 10, help = { en = "Each KT instance uses its own kt-home and kt-home/sessions by default. Turn off to inherit the system environment or KohakuTerrarium defaults. Custom instance launch environment variables take precedence. Restart instances and reopen terminals to apply; files are not moved or deleted.", zh = "默认分别将配置和会话保存在实例根目录的 kt-home 和 kt-home/sessions。关闭后继承系统环境或 KohakuTerrarium 默认值，实例启动中的自定义环境变量仍优先。重启实例并重新打开终端后生效，切换不会移动或删除文件。" } }
 locales = "locales/{locale}.json"
 
 [[contributes.ui]]

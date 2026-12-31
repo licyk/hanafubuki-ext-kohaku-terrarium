@@ -5,7 +5,7 @@
 ## 安装
 
 1. 在 [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) 下载文件名以 `io.github.licyk.kohaku-terrarium-` 开头的 ZIP 扩展包。
-2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.4.77, <0.5`。
+2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.4.80, <0.5`。
 3. 添加 KohakuTerrarium 实例。默认安装最新兼容正式版，也可选择具体版本。首次安装需要网络访问 PyPI 和 pip 软件包源。
 4. 启动实例，在 Web 界面中配置模型。服务仅监听本机回环地址。
 
@@ -41,11 +41,11 @@ Build the frame before linking a development checkout or testing the archive. Ru
 
 ## Release / 自动发布
 
-Update `version` in `hanafubuki-extension.toml`, commit the change, then push a matching stable version tag (`vX.Y.Z`). For example, when the manifest version is `0.1.4`:
+Update `version` in `hanafubuki-extension.toml`, commit the change, then push a matching stable version tag (`vX.Y.Z`). For example, when the manifest version is `0.1.5`:
 
 ```sh
-git tag -a v0.1.4 -m "Release 0.1.4"
-git push origin v0.1.4
+git tag -a v0.1.5 -m "Release 0.1.5"
+git push origin v0.1.5
 ```
 
 The Release extension workflow runs the reusable Check extension workflow against the tagged commit, builds the ZIP on GitHub Actions, verifies its manifest and SHA-256 against the standard `latest.json` feed, and attaches those exact verified artifacts to a new GitHub release. The tag must match the manifest; older or duplicate versions are rejected. The workflow never overwrites an existing release. Run it manually through Actions for a build-and-verify dry run only (no release is published).

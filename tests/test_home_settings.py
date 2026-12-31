@@ -11,7 +11,12 @@ ROOT = Path(__file__).parents[1]
 def test_isolation_setting_owns_both_variables_and_sidebar_order():
     manifest = tomllib.loads((ROOT / "hanafubuki-extension.toml").read_text(encoding="utf-8"))
     contributes = manifest["contributes"]
-    assert contributes["settingsOverview"] == {"icon": {"lucide": "settings-2"}, "order": 10}
+    overview = contributes["settingsOverview"]
+    assert overview["icon"] == {"lucide": "settings-2"}
+    assert overview["order"] == 10
+    assert set(overview["help"]) == {"en", "zh"}
+    for language in ("en", "zh"):
+        assert all(term in overview["help"][language] for term in ("kt-home", "kt-home/sessions"))
     assert not contributes.get("hideSettingsOverview", False)
     (setting,) = json.loads((ROOT / contributes["settings"]).read_text(encoding="utf-8"))
     assert setting["key"] == "useInstanceHome"

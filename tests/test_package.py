@@ -20,7 +20,7 @@ def test_archive_and_update_metadata(tmp_path):
         names = set(bundle.namelist())
         assert not any(name.startswith(("tests/", "web/", ".git/")) for name in names)
         manifest = tomllib.loads(bundle.read("hanafubuki-extension.toml").decode())
-        assert manifest["engines"]["hanafubuki"] == ">=0.4.77, <0.5"
+        assert manifest["engines"]["hanafubuki"] == ">=0.4.80, <0.5"
         assert manifest["update"]["url"].endswith("/latest.json")
         assert not (tmp_path / "latest-0.4.77.json").exists()
         assert manifest["backend"]["useBundledSdk"]
