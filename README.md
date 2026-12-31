@@ -39,7 +39,18 @@ python scripts/package.py
 
 Build the frame before linking a development checkout or testing the archive. Run `python tests/smoke_wheel.py` separately in a clean Python 3.12 environment with `kohakuterrarium` installed. It starts a local server with a temporary home and a deliberately busy port.
 
-Publish the extension ZIP and `latest-0.4.77.json` from `dist/` together on the GitHub release tagged `v<manifest version>`. The ZIP contains the integration. KohakuTerrarium is installed separately from PyPI.
+## Release / 自动发布
+
+Update `version` in `hanafubuki-extension.toml`, commit the change, then push a matching stable version tag (`vX.Y.Z`). For example, when the manifest version is `0.1.4`:
+
+```sh
+git tag -a v0.1.4 -m "Release 0.1.4"
+git push origin v0.1.4
+```
+
+The Release extension workflow runs the reusable Check extension workflow against the tagged commit, builds the ZIP on GitHub Actions, verifies its manifest and SHA-256 against the standard `latest.json` feed, and attaches those exact verified artifacts to a new GitHub release. The tag must match the manifest; older or duplicate versions are rejected. The workflow never overwrites an existing release. Run it manually through Actions for a build-and-verify dry run only (no release is published).
+
+修改 `hanafubuki-extension.toml` 中的 `version` 并提交，然后创建、推送同名 `vX.Y.Z` Git 标签即可触发自动发布。普通分支推送或 PR 只有检查，不会发布。发布 CI 复用独立测试，上传 CI 实际构建并校验的 ZIP、标准 `latest.json`；标签与清单版本不符、版本较旧或重复时拒绝发布。Actions 页面手动运行 Release extension 只验证构建和更新源，不会创建 Release。ZIP 仅包含扩展，KohakuTerrarium 本体仍从 PyPI 安装。
 
 ## 启动前检查
 
@@ -47,8 +58,8 @@ Publish the extension ZIP and `latest-0.4.77.json` from `dist/` together on the 
 
 ### Updating from 0.1.0 or 0.1.1
 
-Upgrade Hanafubuki to 0.4.77 or a newer 0.4 release first, then install the new ZIP manually once. Subsequent updates use `latest-0.4.77.json`.
+Upgrade Hanafubuki to 0.4.77 or a newer 0.4 release first, then install the new ZIP manually once. From 0.1.4 onwards, the manifest uses the standard `latest.json` feed. The old `latest-0.4.77.json` feed is retired; existing 0.1.2/0.1.3 installs must install the new extension ZIP once to migrate to the standard source.
 
-从 0.1.0 升级时，先将宿主升级到 0.4.77 或更高的 0.4 系列版本，再手动安装一次新 ZIP。之后可在宿主内检查更新。
+从 0.1.0 升级时，先将宿主升级到 0.4.77 或更高的 0.4 系列版本，再手动安装一次新 ZIP。自 0.1.4 起，新版本使用标准 `latest.json` 更新源，旧 `latest-0.4.77.json` 停用。已安装的 0.1.2/0.1.3 需手动安装一次新 ZIP 才能切换到标准源。
 
-When publishing, attach the ZIP and `latest-0.4.77.json`. Keep the original 0.1.0 `latest.json` unchanged alongside them for older clients. Verify that each older feed still points to its compatible archive; never send 0.4.76 clients the new script contract. Older hosts select updates by platform and architecture before reading the ZIP's host requirement.
+The release workflow publishes only the ZIP and the standard `latest.json`. Older release tags and their attached assets remain unchanged; the old latest-download URL is intentionally discontinued. The new archive requires Hanafubuki >=0.4.77; older hosts may see the update offer but cannot install the incompatible package, so upgrade the host first.

@@ -4,7 +4,7 @@ Usage: python scripts/package.py [--out DIR]
 
 Writes ``<out>/io.github.licyk.kohaku-terrarium-<version>.zip`` (``dist/``
 by default), the files at the archive's root, as Hanafubuki installs it from
-Settings > Extensions, and ``<out>/latest-0.4.77.json`` beside it: the update source
+Settings > Extensions, and ``<out>/latest.json`` beside it: the update source
 the manifest's ``[update] url`` names, one entry for every system, whose
 ``download_url`` is the archive as the release ``v<version>`` publishes it.
 Build the management frames first (``bun run build`` in ``web/``): the archive holds
@@ -38,7 +38,7 @@ INCLUDED = [
 ]
 SKIPPED_PARTS = {"__pycache__", ".ruff_cache", ".pytest_cache", "node_modules"}
 # The newest release's asset, as the manifest's `[update] url` names it.
-LATEST_ASSET = "/releases/latest/download/latest-0.4.77.json"
+LATEST_ASSET = "/releases/latest/download/latest.json"
 
 
 def package_files(root: Path = ROOT) -> list[Path]:
@@ -55,7 +55,7 @@ def package_files(root: Path = ROOT) -> list[Path]:
 
 
 def build(out: Path, root: Path = ROOT) -> Path:
-    """Writes the archive and its ``latest-0.4.77.json`` into ``out`` and returns the archive's path."""
+    """Writes the archive and its ``latest.json`` into ``out`` and returns the archive's path."""
     manifest = tomllib.loads((root / "hanafubuki-extension.toml").read_text(encoding="utf-8"))
     for entry in manifest["contributes"]["ui"]:
         source = entry.get("entry") or entry["source"]
@@ -67,14 +67,15 @@ def build(out: Path, root: Path = ROOT) -> Path:
         for relative in package_files(root):
             bundle.write(root / relative, relative.as_posix())
     entries = latest(archive, manifest["version"], manifest["update"]["url"])
-    (out / "latest-0.4.77.json").write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+    payload = (json.dumps(entries, indent=2) + "\n").encode("utf-8")
+    (out / "latest.json").write_bytes(payload)
     return archive
 
 
 def latest(archive: Path, version: str, update_url: str) -> list[dict[str, str]]:
-    """``latest-0.4.77.json`` for ``archive``: one entry for any system, as release ``v<version>`` publishes it."""
+    """``latest.json`` for ``archive``: one entry for any system, as release ``v<version>`` publishes it."""
     if not update_url.endswith(LATEST_ASSET):
-        raise ValueError(f"[update] url is not a GitHub release's latest-0.4.77.json: {update_url}")
+        raise ValueError(f"[update] url is not a GitHub release's latest.json: {update_url}")
     releases = update_url.removesuffix(LATEST_ASSET)
     return [
         {
