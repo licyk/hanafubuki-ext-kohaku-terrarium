@@ -1,9 +1,11 @@
 import { reactive, shallowRef } from "vue";
-import type * as Frame from "@hanafubuki/extension-sdk/frame";
 import type { Status, Catalog } from "./contracts";
 import { translate, message, type Key } from "./text";
 
-type Client = Pick<typeof Frame, "read" | "updateInstance">;
+interface Client {
+  read<T>(method: string, params?: unknown, options?: {shared?: boolean; refresh?: boolean}): Promise<T>;
+  updateInstance(values: {version: string}, mode: "update", options: {confirm: boolean}): Promise<unknown>;
+}
 
 export function manager(client: Client) {
   let generation = 0;

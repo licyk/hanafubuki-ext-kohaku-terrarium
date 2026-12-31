@@ -4,3 +4,5 @@ __pycache__/
 web/node_modules/
 dist/
 /ui/
+
+release-build/

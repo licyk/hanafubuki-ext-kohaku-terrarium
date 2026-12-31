@@ -1,0 +1,31 @@
+{
+  "$schema": "./web/node_modules/@hanafubuki/extension-sdk/schemas/extension.schema.json",
+  "id": "io.github.licyk.kohaku-terrarium",
+  "name": {
+    "en": "KohakuTerrarium",
+    "zh": "KohakuTerrarium"
+  },
+  "version": "0.2.0",
+  "author": "licyk",
+  "license": "MIT",
+  "description": {
+    "en": "Install KohakuTerrarium with pip and open its Web UI in Hanafubuki.",
+    "zh": "使用 pip 安装和管理 KohakuTerrarium，在 Hanafubuki 中打开 Web 界面。"
+  },
+  "engines": {
+    "hanafubuki": ">=0.5.0"
+  },
+  "frontend": {
+    "entry": "dist/index.js",
+    "style": "dist/style.css"
+  },
+  "backend": {
+    "runtime": "python",
+    "entry": "backend/main.py",
+    "requirements": "requirements.txt",
+    "sdWebuiAllInOne": true
+  },
+  "update": {
+    "url": "https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest/download/latest.json"
+  }
+}
