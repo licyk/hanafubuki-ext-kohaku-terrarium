@@ -34,6 +34,7 @@ def test_archive_and_update_metadata(tmp_path):
             "launcher/web.py",
             "launcher/verify.py",
             "types/kohaku-terrarium.toml",
+            manifest["contributes"]["settings"],
             "images/preview.png",
             "locales/en.json",
             "locales/zh.json",

@@ -8,8 +8,9 @@ components = ["core", "python"]
 runtime = { kind = "python", version = "3.12", selectable = true }
 
 [environment.vars]
-KT_CONFIG_DIR = "{instance.root}/kt-home"
-KT_SESSION_DIR = "{instance.root}/kt-home/sessions"
+# Leaving the switch off omits both definitions; the host retains inherited and instance overrides.
+KT_CONFIG_DIR = { value = "{instance.root}/kt-home", whenSetting = "useInstanceHome" }
+KT_SESSION_DIR = { value = "{instance.root}/kt-home/sessions", whenSetting = "useInstanceHome" }
 
 [[install.parameters]]
 name = "version"

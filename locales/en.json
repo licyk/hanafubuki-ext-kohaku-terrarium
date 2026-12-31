@@ -5,7 +5,13 @@
   "parameters": {
     "version": "KohakuTerrarium version"
   },
-  "home": "Configuration directory",
+  "home": "Default configuration directory",
+  "sessionHome": "Default session directory",
+  "inheritedHome": "Inherited environment or KohakuTerrarium default",
+  "settings": {
+    "useInstanceHome": "Use isolated configuration and session directories for each instance",
+    "useInstanceHomeHelp": "Enabled by default: each instance uses its own kt-home and kt-home/sessions. Turning this off leaves KT_CONFIG_DIR and KT_SESSION_DIR unset by the extension, inheriting the system environment or KohakuTerrarium defaults. Custom instance environment variables still take precedence. Restart instances and reopen terminals to apply; no files are moved or deleted."
+  },
   "latest": "Latest",
   "unsupported": "This release lacks the Web listening callback or is incompatible with this Python environment.",
   "unavailable": "No stable release available",

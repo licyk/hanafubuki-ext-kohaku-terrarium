@@ -221,11 +221,18 @@ class Backend(Handler):
         if (panel, block) != ("overview", "runtime"):
             raise RpcError(INVALID_PARAMS, "Unknown overview block")
         instance = instance_for(host, context["instanceId"])
+        text = messages(host)
+        isolated = host.call("settings.get").get("values", {}).get("useInstanceHome", True) is not False
+        home = Path(instance["path"]) / "kt-home"
         return {
             "rows": [
                 {"label": "KohakuTerrarium", "value": installed(instance) or "—"},
                 {"label": "Python", "value": python_version(instance)},
-                {"label": messages(host)["home"], "value": str(Path(instance["path"]) / "kt-home")},
+                {"label": text["home"], "value": str(home) if isolated else text["inheritedHome"]},
+                {
+                    "label": text["sessionHome"],
+                    "value": str(home / "sessions") if isolated else text["inheritedHome"],
+                },
             ]
         }
 

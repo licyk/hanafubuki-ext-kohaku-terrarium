@@ -1,0 +1,15 @@
+[
+  {
+    "key": "useInstanceHome",
+    "kind": "boolean",
+    "default": true,
+    "label": {
+      "kind": "key",
+      "key": "ext.io.github.licyk.kohaku-terrarium.settings.useInstanceHome"
+    },
+    "help": {
+      "kind": "key",
+      "key": "ext.io.github.licyk.kohaku-terrarium.settings.useInstanceHomeHelp"
+    }
+  }
+]

@@ -5,7 +5,13 @@
   "parameters": {
     "version": "KohakuTerrarium 版本"
   },
-  "home": "配置目录",
+  "home": "默认配置目录",
+  "sessionHome": "默认会话目录",
+  "inheritedHome": "继承系统环境或 KohakuTerrarium 默认值",
+  "settings": {
+    "useInstanceHome": "使用每个实例独立的配置和会话目录",
+    "useInstanceHomeHelp": "默认开启，每个实例使用自身根目录中的 kt-home 和 kt-home/sessions。关闭后扩展不再指定 KT_CONFIG_DIR 和 KT_SESSION_DIR，沿用系统环境或 KohakuTerrarium 默认值。实例自定义环境变量仍优先。请重启实例并重新打开终端，切换不会移动或删除文件。"
+  },
   "latest": "最新",
   "unsupported": "此版本不支持 Web 监听回调或不适用于当前 Python 环境。",
   "unavailable": "没有可用的正式版",

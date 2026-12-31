@@ -11,7 +11,7 @@
 
 在「实例管理 → 版本」查看当前和最新版本。停止实例后可切换版本或升级。版本目录包含预发布版。3.0.0rc1 之前的版本缺少所需的监听回调，无法选择。软件包源同步可能晚于 PyPI，下载失败时请检查 pip 源并重试。
 
-配置目录为实例根目录下的 `kt-home`，普通更新和切换版本会保留它。降级前请备份该目录。pip 安装失败后请检查任务日志和实际安装版本，原地更新不保证自动回滚。
+在「设置 → KohakuTerrarium」的侧栏入口可切换“使用每个实例独立的配置和会话目录”。默认开启，分别设置 `KT_CONFIG_DIR` 为实例根目录下的 `kt-home`、`KT_SESSION_DIR` 为 `kt-home/sessions`。关闭后扩展不再指定这两个变量，继承系统环境，未设置时由 KohakuTerrarium 使用其默认值；实例管理 → 启动中的自定义环境变量仍优先。设置对所有 KT 实例生效，重启实例并重新打开终端后应用，切换不会移动或删除文件。普通更新和切换版本保留原目录；降级前请备份配置及会话目录。pip 安装失败后请检查任务日志和实际安装版本，原地更新不保证自动回滚。
 
 ![KohakuTerrarium Web UI](images/preview.png)
 
@@ -19,7 +19,7 @@
 
 Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) in **Settings → Extensions**, enable it and create a KohakuTerrarium instance. Python defaults to 3.12 and can be changed in advanced options. Installation follows the host’s uv and mirror settings. Start the instance to open its local Web UI and configure a model.
 
-Stop the instance before switching releases in **Instance Management → Versions**. Updates target stable releases by default. Back up the instance’s `kt-home` directory before downgrading. If pip fails, check the installed version and task log before retrying.
+Stop the instance before switching releases in **Instance Management → Versions**. Updates target stable releases by default. **Settings → KohakuTerrarium** has an independent sidebar entry with an isolation switch, on by default. It sets `KT_CONFIG_DIR` to the instance’s `kt-home` and `KT_SESSION_DIR` to `kt-home/sessions`. Turning it off leaves both variables inherited from the system or at KohakuTerrarium defaults. Custom instance launch environment variables take precedence. The setting applies to all KT instances; restart them and reopen terminals. Switching does not move or delete files. Back up the configuration and session directories before downgrading. If pip fails, check the installed version and task log before retrying.
 
 ## Development
 
