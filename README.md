@@ -5,7 +5,7 @@
 ## 安装
 
 1. 在 [Releases](https://github.com/licyk/hanafubuki-ext-kohaku-terrarium/releases/latest) 下载文件名以 `io.github.licyk.kohaku-terrarium-` 开头的 ZIP 扩展包。
-2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.5.0`。
+2. 在 Hanafubuki 的「设置 → 扩展 → 安装扩展」中选择 ZIP，安装后开启扩展。支持的宿主版本为 `>=0.5.3`。
 3. 添加 KohakuTerrarium 实例。默认安装最新兼容正式版，也可选择具体版本。首次安装需要网络访问 PyPI 和 pip 软件包源。
 4. 启动实例，在 Web 界面中配置模型。服务仅监听本机回环地址。
 
@@ -26,7 +26,7 @@ Stop the instance before switching releases in **Instance Management → Version
 Use Python 3.11+, Bun and Node.js. The test dependency is pinned to AIO dev commit `1ccc0b2fca460a5d6a9f1eded9daaa756806a0c6` (core 2.6.33), matching the host's bundled source. The backend plans supervised instance scripts. Each script reads effective host preferences, isolates its temporary pip/uv configuration and selects its business package source; AIO still selects its own tool-upgrade source independently. The host launcher supervises the instance process and sends its listening URL to the desktop broker. The instance imports `kohakuterrarium.serving.web.run_web_server` directly. The version frame uses the host UI kit and follows [DeepSeek Harness](https://github.com/licyk/hanafubuki-ext-deepseek-harness).
 
 ```sh
-python -m pip install -r requirements.txt pytest ruff "hanafubuki-extension==0.5.0" "sd-webui-all-in-one @ git+https://github.com/licyk/sd-webui-all-in-one.git@1ccc0b2fca460a5d6a9f1eded9daaa756806a0c6"
+python -m pip install -r requirements.txt pytest ruff "hanafubuki-extension==0.5.3" "sd-webui-all-in-one @ git+https://github.com/licyk/sd-webui-all-in-one.git@1ccc0b2fca460a5d6a9f1eded9daaa756806a0c6"
 bun install --cwd web --frozen-lockfile
 bun run --cwd web test
 bun run --cwd web build
@@ -58,15 +58,15 @@ The Release extension workflow runs the reusable Check extension workflow agains
 
 ### Updating from 0.1.0 or 0.1.1
 
-Upgrade Hanafubuki to 0.4.77 or a newer 0.4 release first, then install the new ZIP manually once. From 0.1.4 onwards, the manifest uses the standard `latest.json` feed. The old `latest-0.4.77.json` feed is retired; existing 0.1.2/0.1.3 installs must install the new extension ZIP once to migrate to the standard source.
+For the current v2 archive, upgrade Hanafubuki to 0.5.3 or later first, then install the new ZIP manually once. From 0.1.4 onwards, the manifest uses the standard `latest.json` feed. The old `latest-0.4.77.json` feed is retired; existing 0.1.2/0.1.3 installs must install the new extension ZIP once to migrate to the standard source.
 
-从 0.1.0 升级时，先将宿主升级到 0.4.77 或更高的 0.4 系列版本，再手动安装一次新 ZIP。自 0.1.4 起，新版本使用标准 `latest.json` 更新源，旧 `latest-0.4.77.json` 停用。已安装的 0.1.2/0.1.3 需手动安装一次新 ZIP 才能切换到标准源。
+从旧版本升级至当前 v2 扩展时，先将宿主升级到 0.5.3 或更高版本，再手动安装一次新 ZIP。自 0.1.4 起，新版本使用标准 `latest.json` 更新源，旧 `latest-0.4.77.json` 停用。已安装的 0.1.2/0.1.3 需手动安装一次新 ZIP 才能切换到标准源。
 
-The release workflow publishes only the ZIP and the standard `latest.json`. Older release tags and their attached assets remain unchanged; the old latest-download URL is intentionally discontinued. The new archive requires Hanafubuki >=0.4.77; older hosts may see the update offer but cannot install the incompatible package, so upgrade the host first.
+The release workflow publishes only the ZIP and the standard `latest.json`. Older release tags and their attached assets remain unchanged; the old latest-download URL is intentionally discontinued. The v2 archive requires Hanafubuki >=0.5.3; older hosts may see the update offer but cannot install the incompatible package, so upgrade the host first.
 
 ### Extension v2
 
-Hanafubuki 0.5.0 or later is required. This is a breaking replacement of the v1
+Hanafubuki 0.5.3 or later is required. This is a breaking replacement of the v1
 manifest and frame protocol; the existing type and extension IDs remain
 unchanged. The native Vue entry contributes a version section, overview and
 extension settings. The backend registers the declarative descriptor through
@@ -85,5 +85,5 @@ waits for its completion. AIO's own pip/uv upgrade source selection is intact.
 
 v2 使用宿主原生 Vue 页面、HTTP Provider 和标准安装任务；不再使用 iframe
 及标准输入输出协议。保留原实例类型 ID 和隔离设置、安装/修复脚本及更新源。
-宿主 0.5.0 的全新运行时资源校验仍存在旧 SDK 包名问题；实际安装与启动
-需要宿主修复，不能把模拟 Provider 测试当作完整实机通过。
+使用 0.5.3 的宿主资源准备与隔离 Python SDK；运行时的 AIO 资源由宿主验证并准备。
+扩展不自行安装另一份 AIO；主包与依赖检查仍为两个独立的启动前检查。

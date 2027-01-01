@@ -5,7 +5,7 @@
     "": {
       "name": "hanafubuki-ext-kohaku-terrarium-ui",
       "devDependencies": {
-        "@hanafubuki/extension-sdk": "0.4.69",
+        "@hanafubuki/extension-sdk": "0.5.3",
         "@types/node": "^22.0.0",
         "@vitejs/plugin-vue": "^6.0.0",
         "typescript": "~5.9.0",
@@ -76,7 +76,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@hanafubuki/extension-sdk": ["@hanafubuki/extension-sdk@0.4.69", "", { "peerDependencies": { "vue": "^3.5.0" } }, "sha512-KctBvAxnc+HzWrDMy5n4vMwahruk9LmAya5RGwzHD9FColPes9XXAqXpV7j1suy6HIWrNsU30xX/c9x3PKHKsw=="],
+    "@hanafubuki/extension-sdk": ["@hanafubuki/extension-sdk@0.5.3", "", { "peerDependencies": { "vite": ">=5.0.0", "vue": "^3.5.0" }, "optionalPeers": ["vite"], "bin": { "hf-ext": "src/cli.ts" } }, "sha512-l+wu2IcuyI9Qmf/QxdIMeFUqrxKuEk4+lKPbpfPsC7BmcVMoG9QIPKnMV0bO6zAkxAFv3BhBP5b4L0Oo14OFog=="],
 
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 

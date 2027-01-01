@@ -1,6 +1,6 @@
 """V2 provider wire adapter for the released native HTTP contract.
 
-The host does not attach Authorization to provider calls in 0.5.0. Register a
+The host does not attach Authorization to provider calls in 0.5.3. Register a
 random capability URL, accept JSON only from non-browser loopback clients,
 and leave ordinary RPC on a separate authenticated endpoint. Hooks only plan
 host-owned operations; they never execute install steps or write instances.

@@ -26,11 +26,11 @@ def test_archive_and_update_metadata(tmp_path):
         names = set(bundle.namelist())
         assert not any(name.startswith(("tests/", "web/", ".git/")) for name in names)
         manifest = json.loads(bundle.read("extension.json").decode())
-        assert manifest["engines"]["hanafubuki"] == ">=0.5.0"
+        assert manifest["engines"]["hanafubuki"] == ">=0.5.3"
         assert manifest["update"]["url"].endswith("/latest.json")
         assert not (tmp_path / "latest-0.4.77.json").exists()
         assert manifest["backend"]["sdWebuiAllInOne"]
-        assert b"hanafubuki-extension==0.5.0" in bundle.read("requirements.txt")
+        assert b"hanafubuki-extension==0.5.3" in bundle.read("requirements.txt")
         assert entry["version"] == manifest["version"]
         assert entry["download_url"].endswith(f"/v{entry['version']}/{archive.name}")
         assert {
